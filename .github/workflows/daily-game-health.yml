@@ -1,0 +1,31 @@
+name: Daily game health check
+
+on:
+  schedule:
+    # 17:00 UTC is 9:00 AM Pacific during standard time and 10:00 AM during daylight time.
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-game-health
+  cancel-in-progress: false
+
+jobs:
+  health-check:
+    name: Check production game and Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run read-only production checks
+        env:
+          GWQ_GAME_URL: https://skill-deploy-1nu1ewxidj.vercel.app
+          SUPABASE_PROJECT_REF: dfpdpgjipwpnmuwqccei
+          # Optional: enables detailed Supabase project service checks.
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/gwq-guardian.mjs
