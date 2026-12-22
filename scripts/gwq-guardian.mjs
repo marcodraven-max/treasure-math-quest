@@ -74,7 +74,10 @@ const activeIncidents = incidentList
   .map(({ name, status }) => ({ name, status }));
 results.push({
   check: provider.label,
-  ok: provider.ok && provider.body?.status?.indicator === "none" && incidents.ok && activeIncidents.length === 0,
+  // Supabase's overall status indicator is the authoritative availability signal.
+  // Keep incident notices in the report, but don't fail the monitor for an
+  // incident whose status page still reports overall service as operational.
+  ok: provider.ok && provider.body?.status?.indicator === "none" && incidents.ok,
   detail: provider.ok
     ? {
         ...summarizeStatus(provider.body),
